@@ -26,9 +26,15 @@ import { HealthModule } from './health/health.module';
 
     // Redis / BullMQ
     BullModule.forRootAsync({
-      useFactory: () => ({
-        redis: process.env.REDIS_URL ?? 'redis://localhost:6379',
-      }),
+      useFactory: () => {
+        const redisUrl = new URL(process.env.REDIS_URL ?? 'redis://localhost:6379');
+        return {
+          redis: {
+            host: redisUrl.hostname,
+            port: parseInt(redisUrl.port) || 6379,
+          },
+        };
+      },
     }),
     BullModule.registerQueue(
       { name: 'notifications' },

@@ -1,4 +1,4 @@
-import { Controller, Get, Inject } from '@nestjs/common';
+import { Controller, Get, Inject, HttpException, HttpStatus } from '@nestjs/common';
 import { HealthCheckService, TypeOrmHealthIndicator, HealthCheck } from '@nestjs/terminus';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -45,8 +45,6 @@ export class HealthController {
     };
 
     if (!postgresOk || !redisOk) {
-      // Return 503 by throwing; caller catches and returns 503
-      const { HttpException, HttpStatus } = await import('@nestjs/common');
       throw new HttpException(response, HttpStatus.SERVICE_UNAVAILABLE);
     }
 
